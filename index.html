@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+<title>두근두근 세계여행 - 나라 탐험대</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky:#6EC6E8;
+    --sky-deep:#2E86C1;
+    --sun:#FFCC33;
+    --coral:#FF6F5E;
+    --leaf:#4CAF7D;
+    --purple:#9B6FD6;
+    --teal:#1FB6A8;
+    --cream:#FFF8EC;
+    --ink:#1B3A57;
+    --white:#FFFFFF;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Gowun Dodum', sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg, var(--sky) 0%, #BFE8F8 35%, #EAF7FB 100%) fixed;
+    overflow-x:hidden;
+  }
+
+  /* ---------- 히어로 영역 ---------- */
+  .hero{
+    position:relative;
+    padding:34px 20px 28px;
+    text-align:center;
+    background:linear-gradient(180deg, var(--sky-deep) 0%, var(--sky) 100%);
+    border-radius:0 0 40px 40px;
+    overflow:hidden;
+    box-shadow:0 8px 24px rgba(46,134,193,0.25);
+  }
+
+  .cloud{
+    position:absolute;
+    background:rgba(255,255,255,0.55);
+    border-radius:50%;
+    filter:blur(0.5px);
+  }
+  .cloud::before, .cloud::after{
+    content:"";
+    position:absolute;
+    background:inherit;
+    border-radius:50%;
+  }
+  .c1{width:90px;height:36px;top:18px;left:6%;}
+  .c1::before{width:50px;height:50px;top:-26px;left:8px;}
+  .c1::after{width:40px;height:40px;top:-18px;left:42px;}
+  .c2{width:70px;height:28px;top:60px;left:78%;}
+  .c2::before{width:36px;height:36px;top:-18px;left:6px;}
+  .c2::after{width:30px;height:30px;top:-14px;left:32px;}
+  .c3{width:60px;height:24px;top:10px;left:55%;opacity:0.7;}
+  .c3::before{width:30px;height:30px;top:-15px;left:5px;}
+  .c3::after{width:26px;height:26px;top:-12px;left:28px;}
+
+  .plane{
+    position:absolute;
+    font-size:2rem;
+    top:50%;
+    left:-10%;
+    animation:fly 14s linear infinite;
+  }
+  @keyframes fly{
+    0%{left:-10%; top:30%; transform:rotate(6deg);}
+    50%{left:50%; top:8%; transform:rotate(0deg);}
+    100%{left:110%; top:30%; transform:rotate(6deg);}
+  }
+
+  .globe-wrap{
+    font-size:3.6rem;
+    line-height:1;
+    margin-bottom:4px;
+    animation:bob 3s ease-in-out infinite;
+  }
+  @keyframes bob{
+    0%,100%{transform:translateY(0) rotate(-3deg);}
+    50%{transform:translateY(-8px) rotate(3deg);}
+  }
+
+  .hero h1{
+    font-family:'Jua', sans-serif;
+    font-size:2.2rem;
+    margin:4px 0 6px;
+    color:#fff;
+    text-shadow:0 3px 0 rgba(27,58,87,0.25);
+    position:relative;
+    z-index:2;
+  }
+  .hero p{
+    margin:0;
+    color:#fff;
+    font-size:1.05rem;
+    opacity:0.95;
+    position:relative;
+    z-index:2;
+  }
+
+  /* ---------- 진행도 (탐험 도장) ---------- */
+  .progress-zone{
+    max-width:640px;
+    margin:-22px auto 18px;
+    padding:14px 20px;
+    background:var(--white);
+    border-radius:22px;
+    box-shadow:0 6px 18px rgba(27,58,87,0.15);
+    position:relative;
+    z-index:5;
+    text-align:center;
+    cursor:pointer;
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .progress-zone:hover, .progress-zone:focus-visible{
+    transform:translateY(-2px);
+    box-shadow:0 10px 22px rgba(27,58,87,0.22);
+  }
+  .progress-zone:focus-visible{ outline:3px solid var(--sky-deep); outline-offset:3px; }
+  .map-hint{
+    font-size:0.78rem;
+    color:var(--sky-deep);
+    margin-top:6px;
+  }
+  .progress-zone .stamp-label{
+    font-family:'Jua', sans-serif;
+    font-size:1.05rem;
+    color:var(--ink);
+    margin-bottom:8px;
+  }
+  .progress-zone .stamp-label b{ color:var(--coral); font-size:1.2rem; }
+  .progress-bar-bg{
+    background:#EFEFEF;
+    border-radius:20px;
+    height:18px;
+    overflow:hidden;
+  }
+  .progress-bar-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg, var(--sun), var(--coral));
+    border-radius:20px;
+    transition:width 0.5s ease;
+  }
+  .celebrate{
+    margin-top:8px;
+    font-family:'Jua', sans-serif;
+    color:var(--leaf);
+    font-size:0.95rem;
+    display:none;
+  }
+
+  /* ---------- 대륙 필터 ---------- */
+  .filters{
+    max-width:900px;
+    margin:0 auto 20px;
+    padding:0 16px;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:10px;
+  }
+  .filter-btn{
+    font-family:'Jua', sans-serif;
+    font-size:0.95rem;
+    border:none;
+    cursor:pointer;
+    padding:10px 18px;
+    border-radius:30px;
+    background:var(--white);
+    color:var(--ink);
+    box-shadow:0 3px 8px rgba(27,58,87,0.12);
+    transition:transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .filter-btn:hover{ transform:translateY(-2px) scale(1.04); }
+  .filter-btn:focus-visible{ outline:3px solid var(--ink); outline-offset:2px; }
+  .filter-btn.active{
+    color:#fff;
+    transform:scale(1.06);
+  }
+  .filter-btn[data-key="all"].active{ background:var(--ink); }
+  .filter-btn[data-key="asia"].active{ background:var(--coral); }
+  .filter-btn[data-key="europe"].active{ background:var(--sky-deep); }
+  .filter-btn[data-key="africa"].active{ background:#F4A300; }
+  .filter-btn[data-key="namerica"].active{ background:var(--leaf); }
+  .filter-btn[data-key="samerica"].active{ background:var(--purple); }
+  .filter-btn[data-key="oceania"].active{ background:var(--teal); }
+
+  /* ---------- 나라 카드 그리드 ---------- */
+  .grid{
+    max-width:1080px;
+    margin:0 auto 60px;
+    padding:0 16px;
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(135px, 1fr));
+    gap:16px;
+  }
+
+  .country-card{
+    position:relative;
+    background:var(--cream);
+    border:none;
+    border-radius:20px;
+    padding:18px 8px 14px;
+    text-align:center;
+    cursor:pointer;
+    box-shadow:0 4px 10px rgba(27,58,87,0.12);
+    transition:transform 0.18s ease, box-shadow 0.18s ease;
+    font-family:'Gowun Dodum', sans-serif;
+  }
+  .country-card:hover, .country-card:focus-visible{
+    transform:translateY(-5px) scale(1.05) rotate(-1deg);
+    box-shadow:0 10px 18px rgba(27,58,87,0.2);
+    outline:none;
+  }
+  .country-card:focus-visible{ outline:3px solid var(--sky-deep); outline-offset:2px; }
+  .country-card .flag{
+    display:block;
+    width:64px;
+    height:46px;
+    object-fit:cover;
+    border-radius:10px;
+    margin:0 auto 8px;
+    box-shadow:0 2px 6px rgba(27,58,87,0.25);
+    border:2px solid #fff;
+  }
+  .country-card .cname{
+    font-weight:700;
+    font-size:1rem;
+    color:var(--ink);
+  }
+  .country-card .dot{
+    display:inline-block;
+    width:8px; height:8px;
+    border-radius:50%;
+    margin-top:6px;
+  }
+  .country-card[data-continent="asia"] .dot{ background:var(--coral); }
+  .country-card[data-continent="europe"] .dot{ background:var(--sky-deep); }
+  .country-card[data-continent="africa"] .dot{ background:#F4A300; }
+  .country-card[data-continent="namerica"] .dot{ background:var(--leaf); }
+  .country-card[data-continent="samerica"] .dot{ background:var(--purple); }
+  .country-card[data-continent="oceania"] .dot{ background:var(--teal); }
+
+  .visited-badge{
+    position:absolute;
+    top:-6px;
+    right:-6px;
+    background:var(--leaf);
+    color:#fff;
+    width:26px;
+    height:26px;
+    border-radius:50%;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    font-size:0.9rem;
+    box-shadow:0 2px 6px rgba(0,0,0,0.2);
+  }
+  .country-card.visited .visited-badge{ display:flex; }
+
+  /* ---------- 모달 (여권 카드) ---------- */
+  .overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(27,58,87,0.55);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:50;
+  }
+  .overlay.open{ display:flex; }
+
+  .passport-card{
+    background:var(--white);
+    border-radius:26px;
+    max-width:480px;
+    width:100%;
+    max-height:90vh;
+    overflow-y:auto;
+    padding:32px 28px 28px;
+    position:relative;
+    border:6px dashed var(--sun);
+    animation:popIn 0.25s ease;
+    text-align:center;
+    font-weight:700;
+  }
+  @keyframes popIn{
+    from{ transform:scale(0.85); opacity:0; }
+    to{ transform:scale(1); opacity:1; }
+  }
+
+  .close-btn{
+    position:absolute;
+    top:10px;
+    right:10px;
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    border:none;
+    background:var(--coral);
+    color:#fff;
+    font-size:1.1rem;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow:0 3px 6px rgba(0,0,0,0.2);
+  }
+  .close-btn:hover{ transform:scale(1.1); }
+
+  .passport-card .pflag{ display:flex; justify-content:center; }
+  .passport-card .pflag img{
+    width:160px;
+    height:112px;
+    object-fit:cover;
+    border-radius:14px;
+    box-shadow:0 4px 10px rgba(27,58,87,0.3);
+    border:3px solid #fff;
+  }
+  .passport-card h2{
+    font-family:'Jua', sans-serif;
+    font-size:1.5rem;
+    margin:6px 0 14px;
+    color:var(--ink);
+  }
+
+  .stat-row{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+  }
+  .stat-chip{
+    background:#F2F8FB;
+    border-radius:14px;
+    padding:8px 14px;
+    min-width:110px;
+  }
+  .stat-chip .label{
+    font-size:0.78rem;
+    color:var(--sky-deep);
+    font-weight:700;
+  }
+  .stat-chip .value{
+    font-family:'Jua', sans-serif;
+    font-size:1.05rem;
+    margin-top:2px;
+  }
+
+  .section-title{
+    font-family:'Jua', sans-serif;
+    font-size:1.02rem;
+    color:var(--ink);
+    margin:14px 0 8px;
+    text-align:left;
+  }
+  .hint-text{
+    font-size:0.78rem;
+    color:var(--sky-deep);
+    background:#F2F8FB;
+    border-radius:10px;
+    padding:6px 10px;
+    margin-top:4px;
+  }
+  .chip-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:flex-start;
+  }
+  .item-chip{
+    background:var(--cream);
+    border-radius:14px;
+    padding:8px 12px;
+    font-size:0.92rem;
+    border:2px solid #FFE3B0;
+    color:var(--ink);
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    cursor:pointer;
+    transition:transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  .item-chip:hover, .item-chip:focus-visible{
+    transform:translateY(-2px) scale(1.05);
+    box-shadow:0 4px 8px rgba(27,58,87,0.18);
+    background:#FFF1D2;
+  }
+  .item-chip:focus-visible{ outline:3px solid var(--sky-deep); outline-offset:1px; }
+  .item-chip .go{ font-size:0.75rem; opacity:0.6; }
+  .item-chip.land{
+    background:#EAF7F0;
+    border-color:#CDEBD9;
+  }
+  .item-chip.land:hover, .item-chip.land:focus-visible{
+    background:#D7F0E2;
+  }
+
+  footer{
+    text-align:center;
+    color:var(--ink);
+    opacity:0.6;
+    font-size:0.8rem;
+    padding-bottom:24px;
+  }
+
+  /* ---------- 모달 겹침 순서 ---------- */
+  #overlay{ z-index:50; }
+  #mapOverlay{ z-index:40; }
+  #certOverlay{ z-index:60; }
+
+  /* ---------- 탐험 지도 모달 ---------- */
+  .map-card{
+    background:var(--white);
+    border-radius:26px;
+    max-width:860px;
+    width:100%;
+    max-height:94vh;
+    overflow-y:auto;
+    padding:28px 24px 26px;
+    position:relative;
+    text-align:center;
+    animation:popIn 0.25s ease;
+    font-weight:700;
+  }
+  .map-title{
+    font-family:'Jua', sans-serif;
+    font-size:1.4rem;
+    margin:4px 0 10px;
+    color:var(--ink);
+  }
+  .map-legend{
+    display:flex;
+    justify-content:center;
+    gap:18px;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+    font-size:0.85rem;
+    color:var(--ink);
+  }
+  .map-legend .legend-item{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .map-legend svg{ width:18px; height:18px; flex-shrink:0; }
+
+  .map-svg-wrap{
+    width:100%;
+    border-radius:18px;
+    overflow:hidden;
+    background:linear-gradient(180deg, #BFEAF5, #DFF4FA);
+    box-shadow:inset 0 0 0 4px #fff;
+  }
+  .map-svg-wrap svg{ width:100%; height:auto; display:block; }
+
+  .country-path{ stroke:none; transition:opacity 0.2s ease; }
+  .country-borders{
+    fill:none;
+    stroke:rgba(255,255,255,0.85);
+    stroke-width:0.6;
+    stroke-linejoin:round;
+    pointer-events:none;
+  }
+
+  .continent-emoji{ font-size:28px; text-anchor:middle; pointer-events:none; }
+  .continent-name{
+    font-family:'Jua', sans-serif;
+    font-size:13px;
+    fill:#fff;
+    text-anchor:middle;
+    pointer-events:none;
+    paint-order:stroke;
+    stroke:rgba(0,0,0,0.25);
+    stroke-width:3px;
+  }
+
+  .map-star{ cursor:pointer; }
+  .map-star .star-shape{
+    fill:rgba(255,255,255,0);
+    stroke:#ffffff;
+    stroke-width:1.8;
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,0.4));
+    transition:fill 0.25s ease, transform 0.15s ease;
+    transform-box:fill-box;
+    transform-origin:center;
+  }
+  .map-star.visited .star-shape{ fill:var(--sun); stroke:#F2A900; }
+  .map-star:hover .star-shape, .map-star:focus .star-shape{ transform:scale(1.3); }
+  .map-star:focus{ outline:none; }
+
+  .map-footer{ margin-top:16px; }
+  .map-progress-text{ font-family:'Jua', sans-serif; font-size:1rem; margin-bottom:10px; }
+  .map-progress-text b{ color:var(--coral); }
+  .cert-btn{
+    font-family:'Jua', sans-serif;
+    font-size:1rem;
+    border:none;
+    cursor:pointer;
+    padding:12px 24px;
+    border-radius:30px;
+    background:linear-gradient(90deg, var(--sun), var(--coral));
+    color:#fff;
+    box-shadow:0 6px 14px rgba(255,111,94,0.35);
+    transition:transform 0.15s ease;
+  }
+  .cert-btn:hover{ transform:translateY(-2px) scale(1.04); }
+  .cert-hint{
+    font-size:0.82rem;
+    color:var(--coral);
+    margin-top:8px;
+    min-height:18px;
+    opacity:0;
+    transition:opacity 0.3s ease;
+  }
+  .cert-hint.show{ opacity:1; }
+
+  /* ---------- 인증서 ---------- */
+  .certificate-card{
+    background:var(--cream);
+    border-radius:26px;
+    max-width:520px;
+    width:100%;
+    max-height:94vh;
+    overflow-y:auto;
+    padding:38px 32px 30px;
+    position:relative;
+    text-align:center;
+    border:6px double var(--sun);
+    animation:popIn 0.3s ease;
+    font-weight:700;
+  }
+  .cert-decor{ font-size:1.8rem; margin-bottom:6px; }
+  .cert-title{
+    font-family:'Jua', sans-serif;
+    font-size:1.6rem;
+    color:var(--ink);
+    margin:0 0 2px;
+  }
+  .cert-sub{
+    font-size:0.78rem;
+    color:var(--sky-deep);
+    letter-spacing:1px;
+    margin:0 0 16px;
+    text-transform:uppercase;
+  }
+  .name-input{
+    font-family:'Jua', sans-serif;
+    font-size:1.1rem;
+    text-align:center;
+    width:80%;
+    padding:8px 12px;
+    border-radius:14px;
+    border:2px solid var(--sun);
+    margin-bottom:14px;
+    color:var(--ink);
+    background:#fff;
+  }
+  .name-input:focus{ outline:3px solid var(--sky-deep); }
+  .cert-body{
+    font-size:1.02rem;
+    line-height:1.7;
+    margin:0 0 12px;
+  }
+  #certNameDisplay{ color:var(--coral); font-weight:700; }
+  .cert-date{
+    font-size:0.85rem;
+    color:#888;
+    margin-bottom:18px;
+  }
+
+
+  @media (max-width:420px){
+    .hero h1{ font-size:1.7rem; }
+    .country-card .flag{ width:52px; height:38px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="hero">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+    <div class="plane">✈️</div>
+    <div class="globe-wrap">🌍</div>
+    <h1>두근두근 세계여행</h1>
+    <p>국기를 콕! 눌러서 나라를 탐험해 보아요</p>
+  </div>
+
+  <div class="progress-zone" id="progressZone" tabindex="0" role="button" aria-label="나만의 탐험 지도 보러가기">
+    <div class="stamp-label">나만의 탐험 도장 🛂 <b id="visitedCount">0</b> / 30 나라</div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+    <div class="map-hint">🗺️ 눌러서 탐험 지도 보기</div>
+    <div class="celebrate" id="celebrate">🎉 모든 나라를 다 탐험했어요! 최고의 탐험가예요! 🎉</div>
+  </div>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>꾹 눌러서 나라 정보를 살펴보세요 🌎</footer>
+
+  <div class="overlay" id="overlay">
+    <div class="passport-card" id="passportCard">
+      <button class="close-btn" id="closeBtn" aria-label="닫기">✕</button>
+      <div class="pflag" id="mFlag"></div>
+      <h2 id="mName"></h2>
+      <div class="stat-row">
+        <div class="stat-chip">
+          <div class="label">🏛 수도</div>
+          <div class="value" id="mCapital"></div>
+        </div>
+        <div class="stat-chip">
+          <div class="label">👨‍👩‍👧‍👦 인구</div>
+          <div class="value" id="mPop"></div>
+        </div>
+      </div>
+      <div class="hint-text">음식이나 명소를 누르면 더 자세히 찾아볼 수 있어요 🔍</div>
+      <div class="section-title">🍽 대표 음식</div>
+      <div class="chip-list" id="mFoods"></div>
+      <div class="section-title">🏰 대표 명소</div>
+      <div class="chip-list" id="mLandmarks"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="mapOverlay">
+    <div class="map-card" id="mapCard">
+      <button class="close-btn" id="mapCloseBtn" aria-label="지도 닫기">✕</button>
+      <h2 class="map-title">🗺️ 나만의 탐험 지도</h2>
+      <div class="map-legend">
+        <span class="legend-item">
+          <svg viewBox="-10 -10 20 20" width="18" height="18"><path d="M0,-10 L2.245,-3.09 L9.511,-3.09 L3.633,1.18 L5.878,8.09 L0,3.82 L-5.878,8.09 L-3.633,1.18 L-9.511,-3.09 L-2.245,-3.09 Z" fill="none" stroke="#2E86C1" stroke-width="1.6"></path></svg>
+          아직 못 가봤어요
+        </span>
+        <span class="legend-item">
+          <svg viewBox="-10 -10 20 20" width="18" height="18"><path d="M0,-10 L2.245,-3.09 L9.511,-3.09 L3.633,1.18 L5.878,8.09 L0,3.82 L-5.878,8.09 L-3.633,1.18 L-9.511,-3.09 L-2.245,-3.09 Z" fill="#FFCC33" stroke="#F2A900" stroke-width="1.2"></path></svg>
+          다녀왔어요!
+        </span>
+      </div>
+      <div class="map-svg-wrap">
+        <svg id="worldMap" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+          <text id="mapLoadingText" x="500" y="250" text-anchor="middle" font-family="'Jua', sans-serif" font-size="20" fill="#2E86C1">지도를 불러오고 있어요... 🌍</text>
+          <g id="countriesLayer"></g>
+          <g id="bordersLayer"></g>
+          <g id="continentLabelsLayer"></g>
+          <g id="starsLayer"></g>
+        </svg>
+      </div>
+      <div class="map-footer">
+        <div class="map-progress-text">지금까지 <b id="mapVisitedCount">0</b> / 30 나라를 탐험했어요!</div>
+        <button class="cert-btn" id="certBtn">🏆 인증서 보기</button>
+        <div class="cert-hint" id="certHint"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="certOverlay">
+    <div class="certificate-card" id="certificateCard">
+      <button class="close-btn" id="certCloseBtn" aria-label="인증서 닫기">✕</button>
+      <div class="cert-decor">🌟🏆🌟</div>
+      <h2 class="cert-title">세계 탐험 인증서</h2>
+      <p class="cert-sub">World Explorer Certificate</p>
+      <input type="text" id="explorerName" class="name-input" placeholder="이름을 적어보세요" maxlength="12">
+      <p class="cert-body"><span id="certNameDisplay">탐험가</span>님은<br>30개국을 모두 탐험하고<br>이 인증서를 받았습니다! 🎉</p>
+      <p class="cert-date" id="certDate"></p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+
+<script>
+  const CONTINENTS = [
+    {key:'all', label:'전체', emoji:'🌍'},
+    {key:'asia', label:'아시아', emoji:'🐼'},
+    {key:'europe', label:'유럽', emoji:'🏰'},
+    {key:'africa', label:'아프리카', emoji:'🦁'},
+    {key:'namerica', label:'북아메리카', emoji:'🦅'},
+    {key:'samerica', label:'남아메리카', emoji:'🦜'},
+    {key:'oceania', label:'오세아니아', emoji:'🐨'}
+  ];
+
+  const COUNTRIES = [
+    {id:'kr', name:'대한민국', continent:'asia', flag:'🇰🇷', capital:'서울', population:'약 5,200만 명', foods:['김치','비빔밥','불고기'], landmarks:['경복궁','남산타워','첨성대']},
+    {id:'jp', name:'일본', continent:'asia', flag:'🇯🇵', capital:'도쿄', population:'약 1억 2,400만 명', foods:['스시','라멘','텐푸라'], landmarks:['후지산','도쿄타워','오사카성']},
+    {id:'cn', name:'중국', continent:'asia', flag:'🇨🇳', capital:'베이징', population:'약 14억 1,000만 명', foods:['만두','짜장면','탄탄면'], landmarks:['만리장성','자금성','병마용']},
+    {id:'in', name:'인도', continent:'asia', flag:'🇮🇳', capital:'뉴델리', population:'약 14억 4,000만 명', foods:['커리','난','탄두리치킨'], landmarks:['타지마할','인도문','붉은요새']},
+    {id:'th', name:'태국', continent:'asia', flag:'🇹🇭', capital:'방콕', population:'약 7,200만 명', foods:['팟타이','똠얌꿍','망고밥'], landmarks:['왓프라깨오','왓아룬','수상시장']},
+    {id:'vn', name:'베트남', continent:'asia', flag:'🇻🇳', capital:'하노이', population:'약 9,900만 명', foods:['쌀국수','반미','스프링롤'], landmarks:['하롱베이','호안끼엠호수','호치민영묘']},
+    {id:'id', name:'인도네시아', continent:'asia', flag:'🇮🇩', capital:'자카르타', population:'약 2억 7,800만 명', foods:['나시고렝','사테','른당'], landmarks:['보로부두르사원','프람바난사원','이스티클랄모스크']},
+
+    {id:'fr', name:'프랑스', continent:'europe', flag:'🇫🇷', capital:'파리', population:'약 6,800만 명', foods:['크루아상','에스카르고','마카롱'], landmarks:['에펠탑','루브르박물관','베르사유궁전']},
+    {id:'gb', name:'영국', continent:'europe', flag:'🇬🇧', capital:'런던', population:'약 6,700만 명', foods:['피시앤칩스','잉글리시브렉퍼스트','스콘'], landmarks:['빅벤','버킹엄궁전','런던아이']},
+    {id:'it', name:'이탈리아', continent:'europe', flag:'🇮🇹', capital:'로마', population:'약 5,900만 명', foods:['피자','파스타','젤라또'], landmarks:['콜로세움','피사의사탑','트레비분수']},
+    {id:'de', name:'독일', continent:'europe', flag:'🇩🇪', capital:'베를린', population:'약 8,400만 명', foods:['소시지','프레첼','슈니첼'], landmarks:['브란덴부르크문','노이슈반슈타인성','쾰른대성당']},
+    {id:'es', name:'스페인', continent:'europe', flag:'🇪🇸', capital:'마드리드', population:'약 4,700만 명', foods:['파에야','타파스','추로스'], landmarks:['사그라다파밀리아','알람브라궁전','구엘공원']},
+    {id:'ch', name:'스위스', continent:'europe', flag:'🇨🇭', capital:'베른', population:'약 880만 명', foods:['퐁뒤','라클레트','초콜릿'], landmarks:['마터호른','시옹성','카펠교']},
+    {id:'gr', name:'그리스', continent:'europe', flag:'🇬🇷', capital:'아테네', population:'약 1,000만 명', foods:['무사카','수블라키','그릭샐러드'], landmarks:['파르테논신전','산토리니','메테오라']},
+
+    {id:'eg', name:'이집트', continent:'africa', flag:'🇪🇬', capital:'카이로', population:'약 1억 1,000만 명', foods:['코프타','팔라펠','쿠샤리'], landmarks:['피라미드','스핑크스','아부심벨신전']},
+    {id:'ke', name:'케냐', continent:'africa', flag:'🇰🇪', capital:'나이로비', population:'약 5,500만 명', foods:['우갈리','냐마초마','차파티'], landmarks:['나이로비국립공원','마사이마라','케냐산']},
+    {id:'za', name:'남아프리카공화국', continent:'africa', flag:'🇿🇦', capital:'프리토리아', population:'약 6,000만 명', foods:['보보티','빌통','브라이'], landmarks:['테이블마운틴','케이프포인트','굿호프성']},
+    {id:'ma', name:'모로코', continent:'africa', flag:'🇲🇦', capital:'라바트', population:'약 3,700만 명', foods:['타진','쿠스쿠스','민트차'], landmarks:['하산2세모스크','마라케시메디나','아이트벤하두']},
+    {id:'ng', name:'나이지리아', continent:'africa', flag:'🇳🇬', capital:'아부자', population:'약 2억 3,000만 명', foods:['졸로프밥','푸푸','수야'], landmarks:['주마록','아부자국립모스크','아부자국립경기장']},
+
+    {id:'us', name:'미국', continent:'namerica', flag:'🇺🇸', capital:'워싱턴D.C.', population:'약 3억 4,000만 명', foods:['햄버거','핫도그','애플파이'], landmarks:['자유의여신상','백악관','엠파이어스테이트빌딩']},
+    {id:'ca', name:'캐나다', continent:'namerica', flag:'🇨🇦', capital:'오타와', population:'약 4,000만 명', foods:['푸틴','메이플시럽팬케이크','비버테일'], landmarks:['나이아가라폭포','CN타워','캐나다국회의사당']},
+    {id:'mx', name:'멕시코', continent:'namerica', flag:'🇲🇽', capital:'멕시코시티', population:'약 1억 2,800만 명', foods:['타코','부리또','퀘사디아'], landmarks:['치첸이트사','테오티우아칸','멕시코시티대성당']},
+    {id:'cu', name:'쿠바', continent:'namerica', flag:'🇨🇺', capital:'아바나', population:'약 1,100만 명', foods:['모로스이크리스티아노스','쿠바산드위치','로파비에하'], landmarks:['카피톨리오','모로성','아바나대성당']},
+
+    {id:'br', name:'브라질', continent:'samerica', flag:'🇧🇷', capital:'브라질리아', population:'약 2억 1,600만 명', foods:['페이조아다','추라스코','파오데케이주'], landmarks:['거대한예수상','이구아수폭포','마라카낭경기장']},
+    {id:'ar', name:'아르헨티나', continent:'samerica', flag:'🇦🇷', capital:'부에노스아이레스', population:'약 4,600만 명', foods:['아사도','엠파나다','알파호르'], landmarks:['오벨리스코','카사로사다','콜론극장']},
+    {id:'pe', name:'페루', continent:'samerica', flag:'🇵🇪', capital:'리마', population:'약 3,400만 명', foods:['세비체','로모살타도','파파아라우앙카이나'], landmarks:['마추픽추','나스카라인','사크사이와만']},
+    {id:'cl', name:'칠레', continent:'samerica', flag:'🇨🇱', capital:'산티아고', population:'약 1,960만 명', foods:['엠파나다','카수엘라','파스텔데초클로'], landmarks:['모아이석상','라모네다궁전','산티아고대성당']},
+
+    {id:'au', name:'호주', continent:'oceania', flag:'🇦🇺', capital:'캔버라', population:'약 2,600만 명', foods:['미트파이','베지마이트토스트','라밍턴'], landmarks:['오페라하우스','시드니하버브리지','울루루']},
+    {id:'nz', name:'뉴질랜드', continent:'oceania', flag:'🇳🇿', capital:'웰링턴', population:'약 520만 명', foods:['항이','파블로바','미트파이'], landmarks:['밀퍼드사운드','호비튼','웰링턴케이블카']},
+    {id:'fj', name:'피지', continent:'oceania', flag:'🇫🇯', capital:'수바', population:'약 93만 명', foods:['코코다','로보','카사바'], landmarks:['가든오브더슬리핑자이언트','수바대성당','콜로수바해변']}
+  ];
+
+  const visited = new Set();
+  let currentFilter = 'all';
+  let certificateUnlocked = false;
+
+  // 나라 ISO 숫자코드 → 대륙 매핑 (실제 지도 색칠용)
+  // 나라 ISO 숫자코드 → 대륙 매핑 (실제 지도 색칠용)
+  const CONTINENT_MAP = {
+    "004":"asia",
+    "008":"europe",
+    "012":"africa",
+    "016":"oceania",
+    "020":"europe",
+    "024":"africa",
+    "028":"namerica",
+    "031":"asia",
+    "032":"samerica",
+    "036":"oceania",
+    "040":"europe",
+    "044":"namerica",
+    "048":"asia",
+    "050":"asia",
+    "051":"asia",
+    "052":"namerica",
+    "056":"europe",
+    "060":"namerica",
+    "064":"asia",
+    "068":"samerica",
+    "070":"europe",
+    "072":"africa",
+    "074":"africa",
+    "076":"samerica",
+    "084":"namerica",
+    "086":"africa",
+    "090":"oceania",
+    "096":"asia",
+    "100":"europe",
+    "104":"asia",
+    "108":"africa",
+    "112":"europe",
+    "116":"asia",
+    "120":"africa",
+    "124":"namerica",
+    "132":"africa",
+    "136":"namerica",
+    "140":"africa",
+    "144":"asia",
+    "148":"africa",
+    "152":"samerica",
+    "156":"asia",
+    "158":"asia",
+    "162":"oceania",
+    "166":"oceania",
+    "170":"samerica",
+    "174":"africa",
+    "175":"africa",
+    "178":"africa",
+    "180":"africa",
+    "184":"oceania",
+    "188":"namerica",
+    "191":"europe",
+    "192":"namerica",
+    "196":"asia",
+    "203":"europe",
+    "204":"africa",
+    "208":"europe",
+    "212":"namerica",
+    "214":"namerica",
+    "218":"samerica",
+    "222":"namerica",
+    "226":"africa",
+    "231":"africa",
+    "232":"africa",
+    "233":"europe",
+    "234":"europe",
+    "238":"samerica",
+    "242":"oceania",
+    "246":"europe",
+    "248":"europe",
+    "250":"europe",
+    "254":"samerica",
+    "258":"oceania",
+    "260":"africa",
+    "262":"africa",
+    "266":"africa",
+    "268":"asia",
+    "270":"africa",
+    "275":"asia",
+    "276":"europe",
+    "288":"africa",
+    "292":"europe",
+    "296":"oceania",
+    "300":"europe",
+    "304":"namerica",
+    "308":"namerica",
+    "312":"namerica",
+    "316":"oceania",
+    "320":"namerica",
+    "324":"africa",
+    "328":"samerica",
+    "332":"namerica",
+    "340":"namerica",
+    "344":"asia",
+    "348":"europe",
+    "352":"europe",
+    "356":"asia",
+    "360":"asia",
+    "364":"asia",
+    "368":"asia",
+    "372":"europe",
+    "376":"asia",
+    "380":"europe",
+    "384":"africa",
+    "388":"namerica",
+    "392":"asia",
+    "398":"asia",
+    "400":"asia",
+    "404":"africa",
+    "408":"asia",
+    "410":"asia",
+    "414":"asia",
+    "417":"asia",
+    "418":"asia",
+    "422":"asia",
+    "426":"africa",
+    "428":"europe",
+    "430":"africa",
+    "434":"africa",
+    "438":"europe",
+    "440":"europe",
+    "442":"europe",
+    "446":"asia",
+    "450":"africa",
+    "454":"africa",
+    "458":"asia",
+    "462":"asia",
+    "466":"africa",
+    "470":"europe",
+    "474":"namerica",
+    "478":"africa",
+    "480":"africa",
+    "484":"namerica",
+    "492":"europe",
+    "496":"asia",
+    "498":"europe",
+    "499":"europe",
+    "500":"namerica",
+    "504":"africa",
+    "508":"africa",
+    "512":"asia",
+    "516":"africa",
+    "520":"oceania",
+    "524":"asia",
+    "528":"europe",
+    "531":"namerica",
+    "533":"namerica",
+    "535":"namerica",
+    "540":"oceania",
+    "548":"oceania",
+    "554":"oceania",
+    "558":"namerica",
+    "562":"africa",
+    "566":"africa",
+    "570":"oceania",
+    "574":"oceania",
+    "578":"europe",
+    "580":"oceania",
+    "583":"oceania",
+    "584":"oceania",
+    "585":"oceania",
+    "586":"asia",
+    "591":"namerica",
+    "598":"oceania",
+    "600":"samerica",
+    "604":"samerica",
+    "608":"asia",
+    "616":"europe",
+    "620":"europe",
+    "624":"africa",
+    "626":"asia",
+    "630":"namerica",
+    "634":"asia",
+    "642":"europe",
+    "643":"europe",
+    "646":"africa",
+    "660":"namerica",
+    "682":"asia",
+    "686":"africa",
+    "688":"europe",
+    "690":"africa",
+    "694":"africa",
+    "702":"asia",
+    "703":"europe",
+    "704":"asia",
+    "705":"europe",
+    "706":"africa",
+    "710":"africa",
+    "716":"africa",
+    "724":"europe",
+    "728":"africa",
+    "729":"africa",
+    "732":"africa",
+    "740":"samerica",
+    "748":"africa",
+    "752":"europe",
+    "756":"europe",
+    "760":"asia",
+    "762":"asia",
+    "764":"asia",
+    "768":"africa",
+    "776":"oceania",
+    "780":"namerica",
+    "784":"asia",
+    "788":"africa",
+    "792":"asia",
+    "795":"asia",
+    "798":"oceania",
+    "800":"africa",
+    "804":"europe",
+    "807":"europe",
+    "818":"africa",
+    "826":"europe",
+    "831":"europe",
+    "834":"africa",
+    "840":"namerica",
+    "854":"africa",
+    "858":"samerica",
+    "860":"asia",
+    "862":"samerica",
+    "887":"asia",
+    "894":"africa"
+  };
+
+  // 30개 핵심 나라의 수도 좌표 [경도, 위도] - 별 위치 계산용
+  const CAPITAL_COORDS = {
+    kr:[126.98,37.57], jp:[139.69,35.69], cn:[116.41,39.90], in:[77.21,28.61], th:[100.50,13.75], vn:[105.85,21.03], id:[106.85,-6.21],
+    fr:[2.35,48.85], gb:[-0.13,51.51], it:[12.50,41.90], de:[13.41,52.52], es:[-3.70,40.42], ch:[7.45,46.95], gr:[23.73,37.98],
+    eg:[31.24,30.04], ke:[36.82,-1.29], za:[28.19,-25.75], ma:[-6.84,34.02], ng:[7.49,9.06],
+    us:[-77.04,38.91], ca:[-75.70,45.42], mx:[-99.13,19.43], cu:[-82.38,23.13],
+    br:[-47.93,-15.79], ar:[-58.38,-34.60], pe:[-77.03,-12.05], cl:[-70.65,-33.45],
+    au:[149.13,-35.28], nz:[174.78,-41.29], fj:[178.44,-18.14]
+  };
+
+  const CONTINENT_COLORS = {
+    asia:'#FF6F5E', europe:'#2E86C1', africa:'#F4A300',
+    namerica:'#4CAF7D', samerica:'#9B6FD6', oceania:'#1FB6A8'
+  };
+
+  // 별 모양 SVG path (5각 별, 정확한 좌표로 계산됨)
+  const STAR_PATH_D = 'M0,-10 L2.245,-3.09 L9.511,-3.09 L3.633,1.18 L5.878,8.09 L0,3.82 L-5.878,8.09 L-3.633,1.18 L-9.511,-3.09 L-2.245,-3.09 Z';
+
+  let MAP_COORDS = {};
+  let mapProjection = null;
+
+  const filtersEl = document.getElementById('filters');
+  const gridEl = document.getElementById('grid');
+  const overlay = document.getElementById('overlay');
+  const passportCard = document.getElementById('passportCard');
+  const progressZone = document.getElementById('progressZone');
+  const mapOverlay = document.getElementById('mapOverlay');
+  const certOverlay = document.getElementById('certOverlay');
+  const starsLayer = document.getElementById('starsLayer');
+  const certBtn = document.getElementById('certBtn');
+  const certHint = document.getElementById('certHint');
+  const nameInput = document.getElementById('explorerName');
+
+  function renderFilters(){
+    filtersEl.innerHTML = '';
+    CONTINENTS.forEach(c=>{
+      const btn = document.createElement('button');
+      btn.className = 'filter-btn' + (c.key===currentFilter ? ' active' : '');
+      btn.dataset.key = c.key;
+      btn.textContent = c.emoji + ' ' + c.label;
+      btn.addEventListener('click', ()=>{
+        currentFilter = c.key;
+        renderFilters();
+        renderGrid();
+      });
+      filtersEl.appendChild(btn);
+    });
+  }
+
+  function renderGrid(){
+    gridEl.innerHTML = '';
+    const list = currentFilter==='all' ? COUNTRIES : COUNTRIES.filter(c=>c.continent===currentFilter);
+    list.forEach(country=>{
+      const card = document.createElement('button');
+      card.className = 'country-card' + (visited.has(country.id) ? ' visited' : '');
+      card.dataset.continent = country.continent;
+      card.setAttribute('aria-label', country.name + ' 알아보기');
+      card.innerHTML =
+        '<span class="visited-badge">✅</span>' +
+        '<img class="flag" src="https://flagcdn.com/w80/'+country.id+'.png" alt="'+country.name+' 국기" loading="lazy">' +
+        '<span class="cname">'+country.name+'</span><br>' +
+        '<span class="dot"></span>';
+      card.addEventListener('click', ()=> openModal(country));
+      gridEl.appendChild(card);
+    });
+  }
+
+  function openModal(country){
+    document.getElementById('mFlag').innerHTML = '<img src="https://flagcdn.com/w160/'+country.id+'.png" alt="'+country.name+' 국기">';
+    document.getElementById('mName').textContent = country.name;
+    document.getElementById('mCapital').textContent = country.capital;
+    document.getElementById('mPop').textContent = country.population;
+
+    const foodsEl = document.getElementById('mFoods');
+    foodsEl.innerHTML = '';
+    country.foods.forEach(f=>{
+      const chip = document.createElement('a');
+      chip.className = 'item-chip';
+      chip.href = 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(f + ' ' + country.name);
+      chip.target = '_blank';
+      chip.rel = 'noopener noreferrer';
+      chip.innerHTML = '🍴 ' + f + ' <span class="go">🔍</span>';
+      foodsEl.appendChild(chip);
+    });
+
+    const landEl = document.getElementById('mLandmarks');
+    landEl.innerHTML = '';
+    country.landmarks.forEach(l=>{
+      const chip = document.createElement('a');
+      chip.className = 'item-chip land';
+      chip.href = 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(l + ' ' + country.name);
+      chip.target = '_blank';
+      chip.rel = 'noopener noreferrer';
+      chip.innerHTML = '📍 ' + l + ' <span class="go">🔍</span>';
+      landEl.appendChild(chip);
+    });
+
+    overlay.classList.add('open');
+    visited.add(country.id);
+    updateProgress();
+    renderGrid();
+    refreshMapStars();
+  }
+
+  function closeModal(){
+    overlay.classList.remove('open');
+    if(visited.size === COUNTRIES.length && !certificateUnlocked){
+      certificateUnlocked = true;
+      setTimeout(openCertificate, 350);
+    }
+  }
+
+  document.getElementById('closeBtn').addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e)=>{
+    if(e.target === overlay) closeModal();
+  });
+
+  /* ---------- 탐험 지도 (실제 세계지도) ---------- */
+  async function loadWorldMap(){
+    try{
+      const res = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
+      const topology = await res.json();
+
+      // 남극은 제외 (지도 비율을 위해)
+      const allGeometries = topology.objects.countries.geometries;
+      const noAntarcticaObject = { type:'GeometryCollection', geometries: allGeometries.filter(g => g.id !== '010') };
+
+      const countriesGeo = topojson.feature(topology, noAntarcticaObject);
+      const bordersGeo = topojson.mesh(topology, noAntarcticaObject);
+
+      const projection = d3.geoNaturalEarth1();
+      projection.fitExtent([[12,16],[988,452]], countriesGeo);
+      const pathGen = d3.geoPath(projection);
+
+      renderRealMap(countriesGeo.features, bordersGeo, pathGen, projection);
+    } catch(err){
+      console.error('지도를 불러오지 못했어요', err);
+      const loadingText = document.getElementById('mapLoadingText');
+      if(loadingText) loadingText.textContent = '지도를 불러오지 못했어요 😢 인터넷 연결을 확인해주세요';
+    }
+  }
+
+  function renderRealMap(features, bordersGeo, pathGen, projection){
+    mapProjection = projection;
+
+    const loadingText = document.getElementById('mapLoadingText');
+    if(loadingText) loadingText.style.display = 'none';
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const countriesLayer = document.getElementById('countriesLayer');
+    const bordersLayer = document.getElementById('bordersLayer');
+    const continentLabelsLayer = document.getElementById('continentLabelsLayer');
+
+    // 나라별 색칠 (대륙 색상)
+    countriesLayer.innerHTML = '';
+    features.forEach(feature=>{
+      const continentKey = CONTINENT_MAP[feature.id];
+      const path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('class', 'country-path');
+      path.setAttribute('d', pathGen(feature) || '');
+      path.setAttribute('fill', continentKey ? CONTINENT_COLORS[continentKey] : '#cfd8dc');
+      countriesLayer.appendChild(path);
+    });
+
+    // 국경선 그리기
+    bordersLayer.innerHTML = '';
+    const borderPath = document.createElementNS(svgNS, 'path');
+    borderPath.setAttribute('class', 'country-borders');
+    borderPath.setAttribute('d', pathGen(bordersGeo) || '');
+    bordersLayer.appendChild(borderPath);
+
+    // 대륙 이름표
+    continentLabelsLayer.innerHTML = '';
+    const labelLonLat = {
+      asia:[95,48], europe:[15,54], africa:[18,6], namerica:[-100,50], samerica:[-60,-16], oceania:[140,-25]
+    };
+    CONTINENTS.filter(c=>c.key!=='all').forEach(c=>{
+      const lonLat = labelLonLat[c.key];
+      if(!lonLat) return;
+      const proj = projection(lonLat);
+      if(!proj) return;
+
+      const emojiText = document.createElementNS(svgNS, 'text');
+      emojiText.setAttribute('class', 'continent-emoji');
+      emojiText.setAttribute('x', proj[0]);
+      emojiText.setAttribute('y', proj[1] - 6);
+      emojiText.textContent = c.emoji;
+      continentLabelsLayer.appendChild(emojiText);
+
+      const nameText = document.createElementNS(svgNS, 'text');
+      nameText.setAttribute('class', 'continent-name');
+      nameText.setAttribute('x', proj[0]);
+      nameText.setAttribute('y', proj[1] + 18);
+      nameText.textContent = c.label;
+      continentLabelsLayer.appendChild(nameText);
+    });
+
+    // 수도 좌표를 화면 좌표로 변환해서 별 위치 계산
+    MAP_COORDS = {};
+    Object.keys(CAPITAL_COORDS).forEach(id=>{
+      const proj = projection(CAPITAL_COORDS[id]);
+      if(proj) MAP_COORDS[id] = { x:proj[0], y:proj[1] };
+    });
+
+    buildMapStars();
+    refreshMapStars();
+  }
+
+  function buildMapStars(){
+    const svgNS = 'http://www.w3.org/2000/svg';
+    starsLayer.innerHTML = '';
+    COUNTRIES.forEach(country=>{
+      const pos = MAP_COORDS[country.id];
+      if(!pos) return;
+
+      const g = document.createElementNS(svgNS, 'g');
+      g.setAttribute('class', 'map-star' + (visited.has(country.id) ? ' visited' : ''));
+      g.setAttribute('transform', 'translate(' + pos.x + ',' + pos.y + ')');
+      g.setAttribute('data-id', country.id);
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('role', 'button');
+      g.setAttribute('aria-label', country.name);
+
+      const title = document.createElementNS(svgNS, 'title');
+      title.textContent = country.name;
+      g.appendChild(title);
+
+      const star = document.createElementNS(svgNS, 'path');
+      star.setAttribute('class', 'star-shape');
+      star.setAttribute('d', STAR_PATH_D);
+      g.appendChild(star);
+
+      g.addEventListener('click', ()=> openModal(country));
+      g.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter' || e.key === ' '){
+          e.preventDefault();
+          openModal(country);
+        }
+      });
+
+      starsLayer.appendChild(g);
+    });
+  }
+
+  function refreshMapStars(){
+    document.querySelectorAll('.map-star').forEach(g=>{
+      g.classList.toggle('visited', visited.has(g.getAttribute('data-id')));
+    });
+    document.getElementById('mapVisitedCount').textContent = visited.size;
+  }
+
+  function openMap(){
+    mapOverlay.classList.add('open');
+    refreshMapStars();
+  }
+  function closeMap(){
+    mapOverlay.classList.remove('open');
+  }
+
+  progressZone.addEventListener('click', openMap);
+  progressZone.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      openMap();
+    }
+  });
+  document.getElementById('mapCloseBtn').addEventListener('click', closeMap);
+  mapOverlay.addEventListener('click', (e)=>{
+    if(e.target === mapOverlay) closeMap();
+  });
+
+  certBtn.addEventListener('click', ()=>{
+    if(visited.size === COUNTRIES.length){
+      openCertificate();
+    } else {
+      certHint.textContent = '아직 다 모으지 못했어요! 지금 ' + visited.size + ' / 30 나라를 탐험했어요. 더 찾아보아요! 🔍';
+      certHint.classList.add('show');
+      clearTimeout(certHint._t);
+      certHint._t = setTimeout(()=> certHint.classList.remove('show'), 3000);
+    }
+  });
+
+  /* ---------- 인증서 ---------- */
+  function formattedDate(){
+    const d = new Date();
+    return d.getFullYear() + '년 ' + (d.getMonth()+1) + '월 ' + d.getDate() + '일';
+  }
+
+  function openCertificate(){
+    document.getElementById('certDate').textContent = formattedDate();
+    certOverlay.classList.add('open');
+  }
+  function closeCertificate(){
+    certOverlay.classList.remove('open');
+  }
+
+  document.getElementById('certCloseBtn').addEventListener('click', closeCertificate);
+  certOverlay.addEventListener('click', (e)=>{
+    if(e.target === certOverlay) closeCertificate();
+  });
+  nameInput.addEventListener('input', ()=>{
+    document.getElementById('certNameDisplay').textContent = nameInput.value.trim() || '탐험가';
+  });
+
+  document.addEventListener('keydown', (e)=>{
+    if(e.key !== 'Escape') return;
+    if(certOverlay.classList.contains('open')) closeCertificate();
+    else if(overlay.classList.contains('open')) closeModal();
+    else if(mapOverlay.classList.contains('open')) closeMap();
+  });
+
+  function updateProgress(){
+    document.getElementById('visitedCount').textContent = visited.size;
+    document.getElementById('progressFill').style.width = (visited.size/COUNTRIES.length*100) + '%';
+    document.getElementById('celebrate').style.display = visited.size===COUNTRIES.length ? 'block' : 'none';
+  }
+
+  renderFilters();
+  renderGrid();
+  loadWorldMap();
+</script>
+</body>
+</html>
